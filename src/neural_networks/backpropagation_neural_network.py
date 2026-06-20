@@ -1,10 +1,11 @@
 from typing import Optional
 import numpy as np
+from src.neural_networks.neural_network import NeuralNetwork
 from sklearn.neural_network import MLPClassifier
 from src.datasets.dataset import Dataset
 from sklearn.preprocessing import StandardScaler
 
-class BackpropagationNeuralNetwork:
+class BackpropagationNeuralNetwork(NeuralNetwork):
     def __init__(self, hidden_layer_size: int, learning_rate: float, max_iterations: int, random_state: Optional[int] = None):
         self._model: Optional[MLPClassifier] = None
         self._hidden_layer_size = hidden_layer_size
