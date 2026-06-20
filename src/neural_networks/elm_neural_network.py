@@ -5,13 +5,15 @@ import numpy as np
 from sklearn.preprocessing import StandardScaler
 
 class ElmNeuralNetwork(NeuralNetwork):
-    def __init__(self, hidden_layer_size: int, random_state: Optional[int] = None):
+    def __init__(self, train_dataset: Dataset, hidden_layer_size: int, random_state: Optional[int] = None):
         self._hidden_layer_size = hidden_layer_size
         self._input_weights: Optional[np.ndarray] = None
         self._input_bias: Optional[np.ndarray] = None
         self._output_weights: Optional[np.ndarray] = None
         self._random_state = random_state
+        self._train_dataset: Dataset = train_dataset
         self._scaler = StandardScaler()
+        self._scaled_data = self._scaler.fit_transform(self._train_dataset.data)
 
         if random_state is not None:
             np.random.seed(random_state)
@@ -19,14 +21,16 @@ class ElmNeuralNetwork(NeuralNetwork):
     def _activation_function(self, x: np.ndarray) -> np.ndarray:
         return 1.0 / (1.0 + np.exp(-x))
 
-    def train(self, dataset: Dataset) -> None:
-        self._input_weights = np.random.rand(dataset.n_features, self._hidden_layer_size)
-        self._input_bias = np.random.rand(1, self._hidden_layer_size)
+    def train(self) -> None:
+        if self._input_weights is None:
+            self._input_weights = np.random.rand(self._train_dataset.n_features, self._hidden_layer_size)
 
-        scaled_data = self._scaler.fit_transform(dataset.data)
-        hidden_layer_output = self._hidden_output(scaled_data)
+        if self._input_bias is None:
+            self._input_bias = np.random.rand(1, self._hidden_layer_size)
 
-        one_hot_target = np.eye(dataset.number_of_groups)[dataset.target]
+        hidden_layer_output = self._hidden_output(self._scaled_data)
+
+        one_hot_target = np.eye(self._train_dataset.number_of_groups)[self._train_dataset.target]
         self._output_weights = np.linalg.pinv(hidden_layer_output).dot(one_hot_target)
 
     def predict(self, dataset: Dataset) -> np.ndarray:
@@ -45,6 +49,7 @@ class ElmNeuralNetwork(NeuralNetwork):
     
     def copy(self) -> 'ElmNeuralNetwork':
         return ElmNeuralNetwork(
+            train_dataset=self._train_dataset,
             hidden_layer_size=self._hidden_layer_size,
             random_state=self._random_state
         )
@@ -52,3 +57,15 @@ class ElmNeuralNetwork(NeuralNetwork):
     @property
     def name(self) -> str:
         return "ELM Neural Network"
+
+    @property
+    def hidden_layer_size(self) -> int:
+        return self._hidden_layer_size
+    
+    def set_input_weights_and_bias(self, _input: Optional[np.ndarray] = None) -> None:
+        limit = self._train_dataset.n_features * self._hidden_layer_size
+        self._input_weights = _input[:limit].reshape(self._train_dataset.n_features, self._hidden_layer_size)
+        self._input_bias = _input[limit:]
+
+    def set_train_dataset(self, train_dataset: Dataset) -> None:
+        self._train_dataset = train_dataset

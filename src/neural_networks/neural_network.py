@@ -4,7 +4,7 @@ from src.datasets.dataset import Dataset
 
 class NeuralNetwork(ABC):
     @abstractmethod
-    def train(self, dataset: Dataset) -> None:
+    def train(self) -> None:
         pass
 
     @abstractmethod
