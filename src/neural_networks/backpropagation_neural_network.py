@@ -38,3 +38,15 @@ class BackpropagationNeuralNetwork(NeuralNetwork):
         scaled_data = self._scaler.transform(dataset.data)
 
         return self._model.score(scaled_data, dataset.target)
+    
+    def copy(self) -> 'BackpropagationNeuralNetwork':
+        return BackpropagationNeuralNetwork(
+            hidden_layer_size=self._hidden_layer_size,
+            learning_rate=self._learning_rate,
+            max_iterations=self._max_iterations,
+            random_state=self._random_state
+        )
+
+    @property
+    def name(self) -> str:
+        return "Backpropagation Neural Network"
