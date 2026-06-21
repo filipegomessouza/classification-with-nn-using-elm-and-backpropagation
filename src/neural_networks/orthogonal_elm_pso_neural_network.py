@@ -1,0 +1,60 @@
+from typing import Optional
+import numpy as np
+from src.neural_networks.elm_pso_neural_network import ElmPsoNeuralNetwork
+from src.datasets.dataset import Dataset
+
+class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
+    def __init__(self,
+        train_dataset: Dataset,
+        test_dataset: Dataset,
+        hidden_layer_size: int,
+        population_size: int,
+        max_iterations: int,
+        w: float,
+        c1: float,
+        c2: float,
+        lower_bound: float,
+        upper_bound: float,
+        ortogonality_penalty_weight: float,
+        random_state: Optional[int] = None,
+    ) -> None:
+        super().__init__(
+            train_dataset=train_dataset,
+            test_dataset=test_dataset,
+            hidden_layer_size=hidden_layer_size,
+            population_size=population_size,
+            max_iterations=max_iterations,
+            w=w,
+            c1=c1,
+            c2=c2,
+            lower_bound=lower_bound,
+            upper_bound=upper_bound,
+            random_state=random_state,
+        )
+
+        self._ortogonality_penalty_weight = ortogonality_penalty_weight
+
+        if hidden_layer_size <= train_dataset.n_features:
+            self._identity_matrix = np.eye(hidden_layer_size)
+        else:
+            self._identity_matrix = np.eye(train_dataset.n_features)
+
+    def fitness(self, individual: np.ndarray) -> float:
+        self._elm_neural_network.set_input_weights_and_bias(individual)
+        self._elm_neural_network.train()
+
+        return -self._elm_neural_network.accuracy(self._test_dataset) + self._orthogonality_penalty()
+
+    def _orthogonality_penalty(self) -> float:
+        W = self._elm_neural_network.input_weights
+
+        if self._hidden_layer_size <= self._train_dataset.n_features:
+            diff = W.T @ W - self._identity_matrix
+        else:
+            diff = W @ W.T - self._identity_matrix
+
+        return np.linalg.norm(diff, 'fro') * self._ortogonality_penalty_weight
+
+    @property
+    def name(self) -> str:
+        return "Orthogonal ELM+PSO Neural Network"

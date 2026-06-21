@@ -15,6 +15,8 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         w: float,
         c1: float,
         c2: float,
+        upper_bound: float,
+        lower_bound: float,
         random_state: Optional[int] = None,
     ) -> None:
         self._train_dataset = train_dataset
@@ -27,17 +29,22 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         self.w = w
         self.c1 = c1
         self.c2 = c2
+        self._lower_bound = lower_bound
+        self._upper_bound = upper_bound
         self._random_state = random_state
-        self._elm_neural_network = ElmNeuralNetwork(train_dataset, hidden_layer_size, random_state)
+        self._elm_neural_network = ElmNeuralNetwork(train_dataset, hidden_layer_size)
 
     def train(self) -> Tuple[np.ndarray, float]:
+        if self._random_state is not None:
+            np.random.seed(self._random_state)
+
         pso = PSO(
             func=self.fitness,
             n_dim=(self._n_features + 1) * self._elm_neural_network.hidden_layer_size, # flattened weights and bias
             pop=self._population_size,
             max_iter=self._max_iterations,
-            lb=0,
-            ub=1,
+            lb=self._lower_bound,
+            ub=self._upper_bound,
             w=self.w,
             c1=self.c1,
             c2=self.c2,

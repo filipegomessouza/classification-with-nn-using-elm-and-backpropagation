@@ -2,6 +2,7 @@ from typing import Optional
 from src.neural_networks.neural_network import NeuralNetwork
 from src.datasets.dataset import Dataset
 import numpy as np
+from scipy.special import expit
 
 class ElmNeuralNetwork(NeuralNetwork):
     def __init__(self, train_dataset: Dataset, hidden_layer_size: int, random_state: Optional[int] = None):
@@ -12,13 +13,13 @@ class ElmNeuralNetwork(NeuralNetwork):
         self._random_state = random_state
         self._train_dataset: Dataset = train_dataset
 
-        if random_state is not None:
-            np.random.seed(random_state)
-
     def _activation_function(self, x: np.ndarray) -> np.ndarray:
-        return 1.0 / (1.0 + np.exp(-x))
+        return expit(x)
 
     def train(self) -> None:
+        if self._random_state is not None:
+            np.random.seed(self._random_state)
+
         if self._input_weights is None:
             self._input_weights = np.random.rand(self._train_dataset.n_features, self._hidden_layer_size)
 
@@ -50,6 +51,10 @@ class ElmNeuralNetwork(NeuralNetwork):
     @property
     def hidden_layer_size(self) -> int:
         return self._hidden_layer_size
+
+    @property
+    def input_weights(self) -> Optional[np.ndarray]:
+        return self._input_weights
 
     def set_input_weights_and_bias(self, _input: Optional[np.ndarray] = None) -> None:
         limit = self._train_dataset.n_features * self._hidden_layer_size

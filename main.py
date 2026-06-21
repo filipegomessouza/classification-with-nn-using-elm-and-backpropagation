@@ -5,6 +5,7 @@ from src.neural_networks.neural_network import NeuralNetwork
 from src.neural_networks.backpropagation_neural_network import BackpropagationNeuralNetwork
 from src.neural_networks.elm_neural_network import ElmNeuralNetwork
 from src.neural_networks.elm_pso_neural_network import ElmPsoNeuralNetwork
+from src.neural_networks.orthogonal_elm_pso_neural_network import OrthogonalElmPsoNeuralNetwork
 
 RANDOM_STATE = None
 
@@ -40,8 +41,24 @@ for dataset in datasets:
             w=0.729,
             c1=2.0,
             c2=2.0,
+            lower_bound=-1,
+            upper_bound=1,
             random_state=RANDOM_STATE,
-        )
+        ),
+        OrthogonalElmPsoNeuralNetwork(
+            train_dataset=train_dataset,
+            test_dataset=test_dataset,
+            hidden_layer_size=200,
+            population_size=10,
+            max_iterations=200,
+            w=0.729,
+            c1=2.0,
+            c2=2.0,
+            lower_bound=-50,
+            upper_bound=50,
+            ortogonality_penalty_weight=0.005,
+            random_state=RANDOM_STATE,
+        ),
     ]
 
     for neural_network in neural_networks:
