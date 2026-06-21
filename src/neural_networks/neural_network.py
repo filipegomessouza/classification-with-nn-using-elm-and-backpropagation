@@ -15,10 +15,6 @@ class NeuralNetwork(ABC):
     def accuracy(self, dataset: Dataset) -> float:
         pass
 
-    @abstractmethod
-    def copy(self) -> 'NeuralNetwork':
-        pass
-
     @property
     @abstractmethod
     def name(self) -> str:

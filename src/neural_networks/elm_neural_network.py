@@ -46,13 +46,6 @@ class ElmNeuralNetwork(NeuralNetwork):
         predicted_labels = self.predict(dataset)
 
         return np.mean(predicted_labels == dataset.target)
-    
-    def copy(self) -> 'ElmNeuralNetwork':
-        return ElmNeuralNetwork(
-            train_dataset=self._train_dataset,
-            hidden_layer_size=self._hidden_layer_size,
-            random_state=self._random_state
-        )
 
     @property
     def name(self) -> str:
@@ -61,7 +54,7 @@ class ElmNeuralNetwork(NeuralNetwork):
     @property
     def hidden_layer_size(self) -> int:
         return self._hidden_layer_size
-    
+
     def set_input_weights_and_bias(self, _input: Optional[np.ndarray] = None) -> None:
         limit = self._train_dataset.n_features * self._hidden_layer_size
         self._input_weights = _input[:limit].reshape(self._train_dataset.n_features, self._hidden_layer_size)
