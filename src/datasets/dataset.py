@@ -2,6 +2,7 @@ from typing import List, Optional, Tuple
 import numpy as np
 from sklearn.utils import Bunch
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 
 class Dataset:
     def __init__(self, data: np.ndarray, name: str, class_names: List[str], target: np.ndarray):
@@ -18,10 +19,15 @@ class Dataset:
 
     def __str__(self):
         return f"Dataset(name={self.name}, number_of_groups={self.number_of_groups})"
-    
+
     def size(self) -> int:
         return self.data.shape[0]
-    
+
+    def normalize(self) -> 'Dataset':
+        normalized_data = StandardScaler().fit_transform(self.data)
+
+        return Dataset(normalized_data, self.name, self.class_names, self.target)
+
     def split_train_test(self, test_size: float, random_state: Optional[int] = None) -> Tuple['Dataset', 'Dataset']:
         X_train, X_test, y_train, y_test = train_test_split(
             self.data,

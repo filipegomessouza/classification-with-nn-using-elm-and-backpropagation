@@ -3,7 +3,6 @@ import numpy as np
 from src.neural_networks.neural_network import NeuralNetwork
 from sklearn.neural_network import MLPClassifier
 from src.datasets.dataset import Dataset
-from sklearn.preprocessing import StandardScaler
 
 class BackpropagationNeuralNetwork(NeuralNetwork):
     def __init__(self, train_dataset: Dataset, hidden_layer_size: int, learning_rate: float, max_iterations: int, random_state: Optional[int] = None):
@@ -11,10 +10,8 @@ class BackpropagationNeuralNetwork(NeuralNetwork):
         self._hidden_layer_size = hidden_layer_size
         self._learning_rate = learning_rate
         self._max_iterations = max_iterations
-        self._scaler = StandardScaler()
         self._random_state = random_state
         self._train_dataset = train_dataset
-        self._scaled_data = self._scaler.fit_transform(self._train_dataset.data)
 
     def train(self) -> None:
         self._model = MLPClassifier(
@@ -28,17 +25,13 @@ class BackpropagationNeuralNetwork(NeuralNetwork):
             random_state=self._random_state
         )
 
-        self._model.fit(self._scaled_data, self._train_dataset.target)
+        self._model.fit(self._train_dataset.data, self._train_dataset.target)
 
     def predict(self, dataset: Dataset) -> np.ndarray:
-        scaled_data = self._scaler.transform(dataset.data)
-
-        return self._model.predict(scaled_data)
+        return self._model.predict(dataset.data)
 
     def accuracy(self, dataset: Dataset) -> float:
-        scaled_data = self._scaler.transform(dataset.data)
-
-        return self._model.score(scaled_data, dataset.target)
+        return self._model.score(dataset.data, dataset.target)
 
     @property
     def name(self) -> str:
