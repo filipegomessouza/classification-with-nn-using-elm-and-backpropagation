@@ -57,7 +57,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         self._elm_neural_network.set_input_weights_and_bias(individual)
         self._elm_neural_network.train()
 
-        return self._elm_neural_network.accuracy(self._test_dataset)
+        return -self._elm_neural_network.accuracy(self._test_dataset)
 
     @property
     def name(self) -> str:
