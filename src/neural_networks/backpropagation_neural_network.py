@@ -14,6 +14,7 @@ class BackpropagationNeuralNetwork(NeuralNetwork):
         self._scaler = StandardScaler()
         self._random_state = random_state
         self._train_dataset = train_dataset
+        self._scaled_data = self._scaler.fit_transform(self._train_dataset.data)
 
     def train(self) -> None:
         self._model = MLPClassifier(
@@ -27,8 +28,7 @@ class BackpropagationNeuralNetwork(NeuralNetwork):
             random_state=self._random_state
         )
 
-        scaled_data = self._scaler.fit_transform(self._train_dataset.data)
-        self._model.fit(scaled_data, self._train_dataset.target)
+        self._model.fit(self._scaled_data, self._train_dataset.target)
 
     def predict(self, dataset: Dataset) -> np.ndarray:
         scaled_data = self._scaler.transform(dataset.data)
@@ -39,15 +39,6 @@ class BackpropagationNeuralNetwork(NeuralNetwork):
         scaled_data = self._scaler.transform(dataset.data)
 
         return self._model.score(scaled_data, dataset.target)
-    
-    def copy(self) -> 'BackpropagationNeuralNetwork':
-        return BackpropagationNeuralNetwork(
-            train_dataset=self._train_dataset,
-            hidden_layer_size=self._hidden_layer_size,
-            learning_rate=self._learning_rate,
-            max_iterations=self._max_iterations,
-            random_state=self._random_state
-        )
 
     @property
     def name(self) -> str:
