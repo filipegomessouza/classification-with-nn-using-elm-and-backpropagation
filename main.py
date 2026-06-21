@@ -49,13 +49,13 @@ for dataset in datasets:
             train_dataset=train_dataset,
             test_dataset=test_dataset,
             hidden_layer_size=200,
-            population_size=10,
+            population_size=50,
             max_iterations=200,
             w=0.729,
             c1=2.0,
             c2=2.0,
-            lower_bound=-50,
-            upper_bound=50,
+            lower_bound=-1,
+            upper_bound=1,
             ortogonality_penalty_weight=0.005,
             random_state=RANDOM_STATE,
         ),
@@ -69,6 +69,8 @@ for dataset in datasets:
         train_accuracy = neural_network.accuracy(train_dataset)
         test_accuracy = neural_network.accuracy(test_dataset)
 
+        print("Classification Report (Train):")
+        print(neural_network.classification_report(test_dataset))
         print(f"Train accuracy: {train_accuracy:.4f}")
         print(f"Test accuracy: {test_accuracy:.4f}")
         print("-" * 50)
