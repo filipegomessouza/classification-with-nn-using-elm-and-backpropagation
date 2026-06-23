@@ -47,13 +47,17 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
 
     def _orthogonality_penalty(self) -> float:
         W = self._elm_neural_network.input_weights
+        n = self._identity_matrix.shape[0]
 
         if self._hidden_layer_size <= self._train_dataset.n_features:
-            diff = W.T @ W - self._identity_matrix
+            P = W.T @ W
         else:
-            diff = W @ W.T - self._identity_matrix
+            P = W @ W.T
 
-        return np.linalg.norm(diff, 'fro') * self._ortogonality_penalty_weight
+        diff = P - self._identity_matrix
+        trace = np.trace(P)
+
+        return np.linalg.norm(diff, 'fro') * self._ortogonality_penalty_weight * n / trace
 
     @property
     def name(self) -> str:
