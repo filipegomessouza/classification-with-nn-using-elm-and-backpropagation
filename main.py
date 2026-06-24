@@ -1,6 +1,8 @@
+import pprint
 from typing import List
 from sklearn.datasets import load_wine, load_breast_cancer
 from src.datasets.dataset import Dataset
+from src.analysis import Analysis
 from src.neural_networks.neural_network import NeuralNetwork
 from src.neural_networks.backpropagation_neural_network import BackpropagationNeuralNetwork
 from src.neural_networks.elm_neural_network import ElmNeuralNetwork
@@ -13,6 +15,8 @@ datasets: List[Dataset] = [
     Dataset.from_bunch(load_wine(), "Wine").normalize(),
     Dataset.from_bunch(load_breast_cancer(), "Breast Cancer").normalize(),
 ]
+
+analysis_list: List[Analysis] = []
 
 print("-" * 50)
 
@@ -66,11 +70,15 @@ for dataset in datasets:
         print()
 
         neural_network.train()
-        train_accuracy = neural_network.accuracy(train_dataset)
-        test_accuracy = neural_network.accuracy(test_dataset)
 
-        print("Classification Report (Train):")
-        print(neural_network.classification_report(test_dataset))
-        print(f"Train accuracy: {train_accuracy:.4f}")
-        print(f"Test accuracy: {test_accuracy:.4f}")
-        print("-" * 50)
+    analysis_list.append(Analysis(neural_networks, test_dataset, "output"))
+
+for analysis in analysis_list:
+    analysis.plot_confusion_matrices()
+    analysis.plot_convergence()
+
+    print(f"\n{analysis.dataset.name} — Accuracy")
+    print(analysis.accuracy_table())
+    print()
+    print(f"\n{analysis.dataset.name} — Precision / Recall / F1-score")
+    print(analysis.metrics_table())

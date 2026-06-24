@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import List, Optional
 import numpy as np
 from src.neural_networks.neural_network import NeuralNetwork
 from sklearn.neural_network import MLPClassifier
@@ -36,3 +36,6 @@ class BackpropagationNeuralNetwork(NeuralNetwork):
     @property
     def name(self) -> str:
         return "Backpropagation Neural Network"
+
+    def training_history(self) -> List[float]:
+        return self._model.loss_curve_ if self._model is not None else []

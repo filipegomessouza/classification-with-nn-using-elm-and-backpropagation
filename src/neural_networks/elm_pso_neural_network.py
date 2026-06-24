@@ -1,4 +1,4 @@
-from typing import Tuple, Optional
+from typing import List, Tuple, Optional
 from src.neural_networks.neural_network import NeuralNetwork
 from sko.PSO import PSO
 import numpy as np
@@ -33,12 +33,13 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         self._upper_bound = upper_bound
         self._random_state = random_state
         self._elm_neural_network = ElmNeuralNetwork(train_dataset, hidden_layer_size)
+        self._pso: Optional[PSO] = None
 
     def train(self) -> Tuple[np.ndarray, float]:
         if self._random_state is not None:
             np.random.seed(self._random_state)
 
-        pso = PSO(
+        self._pso = PSO(
             func=self.fitness,
             n_dim=(self._n_features + 1) * self._elm_neural_network.hidden_layer_size, # flattened weights and bias
             pop=self._population_size,
@@ -50,8 +51,8 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
             c2=self.c2,
         )
 
-        pso.run()
-        self._elm_neural_network.set_input_weights_and_bias(pso.gbest_x)
+        self._pso.run()
+        self._elm_neural_network.set_input_weights_and_bias(self._pso.gbest_x)
         self._elm_neural_network.train()
 
     def predict(self, dataset: Dataset) -> np.ndarray:
@@ -69,3 +70,6 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
     @property
     def name(self) -> str:
         return "ELM+PSO Neural Network"
+
+    def training_history(self) -> List[float]:
+        return self._pso.gbest_y_hist if self._pso is not None else []

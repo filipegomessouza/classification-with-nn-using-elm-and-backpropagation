@@ -36,8 +36,8 @@ class Dataset:
             random_state=random_state
         )
 
-        train_dataset = Dataset(X_train, f"{self.name}_train", self.class_names, y_train)
-        test_dataset = Dataset(X_test, f"{self.name}_test", self.class_names, y_test)
+        train_dataset = Dataset(X_train, self.name, self.class_names, y_train)
+        test_dataset = Dataset(X_test, self.name, self.class_names, y_test)
 
         return train_dataset, test_dataset
 

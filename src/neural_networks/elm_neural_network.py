@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import List, Optional
 from src.neural_networks.neural_network import NeuralNetwork
 from src.datasets.dataset import Dataset
 import numpy as np
@@ -47,6 +47,9 @@ class ElmNeuralNetwork(NeuralNetwork):
     @property
     def name(self) -> str:
         return "ELM Neural Network"
+
+    def training_history(self) -> List[float]:
+        return []
 
     @property
     def hidden_layer_size(self) -> int:
