@@ -31,38 +31,38 @@ for dataset in datasets:
             max_iterations=600,
             random_state=RANDOM_STATE,
         ),
-        # ElmNeuralNetwork(
-        #     train_dataset=train_dataset,
-        #     hidden_layer_size=200,
-        #     random_state=RANDOM_STATE,
-        # ),
-        # ElmPsoNeuralNetwork(
-        #     train_dataset=train_dataset,
-        #     test_dataset=test_dataset,
-        #     hidden_layer_size=200,
-        #     population_size=10,
-        #     max_iterations=200,
-        #     w=0.729,
-        #     c1=2.0,
-        #     c2=2.0,
-        #     lower_bound=-1,
-        #     upper_bound=1,
-        #     random_state=RANDOM_STATE,
-        # ),
-        # OrthogonalElmPsoNeuralNetwork(
-        #     train_dataset=train_dataset,
-        #     test_dataset=test_dataset,
-        #     hidden_layer_size=200,
-        #     population_size=10,
-        #     max_iterations=200,
-        #     w=0.729,
-        #     c1=2.0,
-        #     c2=2.0,
-        #     lower_bound=-1,
-        #     upper_bound=1,
-        #     ortogonality_penalty_weight=0.05,
-        #     random_state=RANDOM_STATE,
-        # ),
+        ElmNeuralNetwork(
+            train_dataset=train_dataset,
+            hidden_layer_size=200,
+            random_state=RANDOM_STATE,
+        ),
+        ElmPsoNeuralNetwork(
+            train_dataset=train_dataset,
+            test_dataset=test_dataset,
+            hidden_layer_size=200,
+            population_size=10,
+            max_iterations=200,
+            w=0.729,
+            c1=2.0,
+            c2=2.0,
+            lower_bound=-1,
+            upper_bound=1,
+            random_state=RANDOM_STATE,
+        ),
+        OrthogonalElmPsoNeuralNetwork(
+            train_dataset=train_dataset,
+            test_dataset=test_dataset,
+            hidden_layer_size=200,
+            population_size=10,
+            max_iterations=200,
+            w=0.729,
+            c1=2.0,
+            c2=2.0,
+            lower_bound=-1,
+            upper_bound=1,
+            ortogonality_penalty_weight=0.05,
+            random_state=RANDOM_STATE,
+        ),
     ]
 
     for neural_network in neural_networks:
@@ -75,7 +75,8 @@ for dataset in datasets:
 
 for analysis in analysis_list:
     analysis.plot_confusion_matrices()
-    analysis.plot_convergence()
+    analysis.plot_accuracy_convergence()
+    analysis.plot_fitness_convergence()
 
     print(f"\n{analysis.dataset.name} — Accuracy")
     print(analysis.accuracy_table())
