@@ -87,9 +87,9 @@ class Analysis:
 
     def plot_convergence(self) -> None:
         histories = {
-            neural_network.name: neural_network.training_history()
+            neural_network.name: neural_network.accuracy_history()
             for neural_network in self._neural_networks
-            if neural_network.training_history()
+            if neural_network.accuracy_history()
         }
 
         if not histories:
@@ -98,13 +98,10 @@ class Analysis:
         fig, ax = plt.subplots(figsize=(8, 5))
 
         for name, history in histories.items():
-            values = np.array(history, dtype=float)
-            if values[0] < 0:
-                values = -values
-            ax.plot(values, label=name)
+            ax.plot(history, label=name)
 
         ax.set_xlabel("Iteration")
-        ax.set_ylabel("Fitness")
+        ax.set_ylabel("Accuracy")
         ax.set_title(f"{self._dataset.name} — Convergence")
         ax.legend()
         plt.tight_layout()

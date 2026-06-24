@@ -72,4 +72,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         return "ELM+PSO Neural Network"
 
     def training_history(self) -> List[float]:
-        return self._pso.gbest_y_hist if self._pso is not None else []
+        return self.accuracy_history()
+
+    def accuracy_history(self) -> List[float]:
+        return [-float(y[0]) for y in self._pso.gbest_y_hist] if self._pso is not None else []

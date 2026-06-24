@@ -51,6 +51,9 @@ class ElmNeuralNetwork(NeuralNetwork):
     def training_history(self) -> List[float]:
         return []
 
+    def accuracy_history(self) -> List[float]:
+        return []
+
     @property
     def hidden_layer_size(self) -> int:
         return self._hidden_layer_size
