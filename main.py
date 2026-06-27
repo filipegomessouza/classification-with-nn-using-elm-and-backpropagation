@@ -10,6 +10,7 @@ from src.neural_networks.elm_pso_neural_network import ElmPsoNeuralNetwork
 from src.neural_networks.orthogonal_elm_pso_neural_network import OrthogonalElmPsoNeuralNetwork
 
 RANDOM_STATE = 42
+TEST_SIZE = 0.2
 
 datasets: List[Dataset] = [
     Dataset.from_bunch(load_wine(), "Wine").normalize(),
@@ -21,7 +22,7 @@ analysis_list: List[Analysis] = []
 print("-" * 50)
 
 for dataset in datasets:
-    train_dataset, test_dataset = dataset.split_train_test(test_size=0.2, random_state=RANDOM_STATE)
+    train_dataset, test_dataset = dataset.split_train_test(test_size=TEST_SIZE, random_state=RANDOM_STATE)
 
     neural_networks: List[NeuralNetwork] = [
         BackpropagationNeuralNetwork(
@@ -46,7 +47,7 @@ for dataset in datasets:
             c2=2.0,
             lower_bound=-1,
             upper_bound=1,
-            test_size=0.2,
+            test_size=TEST_SIZE,
             random_state=RANDOM_STATE,
         ),
         OrthogonalElmPsoNeuralNetwork(
@@ -60,7 +61,7 @@ for dataset in datasets:
             lower_bound=-1,
             upper_bound=1,
             ortogonality_penalty_weight=0.05,
-            test_size=0.2,
+            test_size=TEST_SIZE,
             random_state=RANDOM_STATE,
         ),
     ]
