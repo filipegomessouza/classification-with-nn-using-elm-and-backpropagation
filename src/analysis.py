@@ -94,28 +94,6 @@ class Analysis:
             })
         return pd.DataFrame(rows)
 
-    def plot_accuracy_convergence(self) -> None:
-        histories = {
-            neural_network.name: neural_network.accuracy_history()
-            for neural_network in self._neural_networks
-            if neural_network.accuracy_history()
-        }
-
-        if not histories:
-            return
-
-        fig, ax = plt.subplots(figsize=(8, 5))
-
-        for name, history in histories.items():
-            ax.plot(history, label=name)
-
-        ax.set_xlabel("Iteration")
-        ax.set_ylabel("Accuracy")
-        ax.set_title(f"{self._dataset.name} — Accuracy Convergence")
-        ax.legend()
-        plt.tight_layout()
-        self._save(fig, "accuracy_convergence")
-
     def plot_fitness_convergence(self) -> None:
         histories = {
             neural_network.name: neural_network.training_history()

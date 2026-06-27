@@ -26,10 +26,6 @@ class NeuralNetwork(ABC):
     def training_history(self) -> List[float]:
         pass
 
-    @abstractmethod
-    def accuracy_history(self) -> List[float]:
-        pass
-
     def classification_report(self, dataset: Dataset) -> Dict[str, Dict[str, float]|float]:
         y_true = dataset.target
         y_pred = self.predict(dataset)

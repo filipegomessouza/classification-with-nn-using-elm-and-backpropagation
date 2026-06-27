@@ -76,7 +76,6 @@ for dataset in datasets:
 
 for analysis in analysis_list:
     analysis.plot_confusion_matrices()
-    analysis.plot_accuracy_convergence()
     analysis.plot_fitness_convergence()
 
     print(f"\n{analysis.dataset.name} - Accuracy")
