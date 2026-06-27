@@ -9,7 +9,7 @@ from src.neural_networks.elm_neural_network import ElmNeuralNetwork
 from src.neural_networks.elm_pso_neural_network import ElmPsoNeuralNetwork
 from src.neural_networks.orthogonal_elm_pso_neural_network import OrthogonalElmPsoNeuralNetwork
 
-RANDOM_STATE = None
+RANDOM_STATE = 42
 
 datasets: List[Dataset] = [
     Dataset.from_bunch(load_wine(), "Wine").normalize(),
@@ -66,7 +66,7 @@ for dataset in datasets:
     ]
 
     for neural_network in neural_networks:
-        print(f'Running {dataset.name} Dataset in {neural_network.name}...')
+        print(f"Training {neural_network.name} on {dataset.name} Dataset...")
         print()
 
         neural_network.train()
@@ -78,8 +78,8 @@ for analysis in analysis_list:
     analysis.plot_accuracy_convergence()
     analysis.plot_fitness_convergence()
 
-    print(f"\n{analysis.dataset.name} — Accuracy")
+    print(f"\n{analysis.dataset.name} - Accuracy")
     print(analysis.accuracy_table())
     print()
-    print(f"\n{analysis.dataset.name} — Precision / Recall / F1-score")
+    print(f"\n{analysis.dataset.name} - Precision, Recall, F1-score")
     print(analysis.metrics_table())

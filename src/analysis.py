@@ -30,8 +30,8 @@ class Analysis:
     def plot_confusion_matrices(self) -> None:
         n = len(self._neural_networks)
         class_names = self._dataset.class_names
-        cols = 1 if n == 1 else 2
-        rows = (n + 1) // cols
+        cols = min(n, 2)
+        rows = (n + cols - (n % cols)) // cols
         fig, axes = plt.subplots(rows, cols, figsize=(10, 4 * rows))
         axes = np.array(axes).flatten()
 
@@ -54,26 +54,35 @@ class Analysis:
             threshold = cm.max() / 2
             for i in range(cm.shape[0]):
                 for j in range(cm.shape[1]):
-                    ax.text(j, i, str(cm[i, j]),
-                            ha="center", va="center",
-                            color="white" if cm[i, j] > threshold else "black")
+                    ax.text(
+                        j,
+                        i,
+                        str(cm[i, j]),
+                        ha="center",
+                        va="center",
+                        color="white" if cm[i, j] > threshold else "black"
+                    )
 
-        fig.suptitle(f"{self._dataset.name} — Confusion Matrices")
+        fig.suptitle(f"{self._dataset.name} - Confusion Matrices")
         plt.tight_layout()
         self._save(fig, "confusion_matrices")
 
     def accuracy_table(self) -> pd.DataFrame:
         return pd.DataFrame(
-            {"Algorithm": neural_network.name, "Accuracy": self._reports[neural_network.name]["accuracy"]}
-            for neural_network in self._neural_networks
+            {
+                "Algorithm": neural_network.name,
+                "Accuracy": self._reports[neural_network.name]["accuracy"]
+            } for neural_network in self._neural_networks
         )
 
     def metrics_table(self) -> pd.DataFrame:
         rows = []
+
         for neural_network in self._neural_networks:
             report = self._reports[neural_network.name]
             macro = report["macro avg"]
             weighted = report["weighted avg"]
+
             rows.append({
                 "Algorithm": neural_network.name,
                 "Macro P": macro["precision"],
@@ -87,15 +96,16 @@ class Analysis:
 
     def plot_accuracy_convergence(self) -> None:
         histories = {
-            nn.name: nn.accuracy_history()
-            for nn in self._neural_networks
-            if nn.accuracy_history()
+            neural_network.name: neural_network.accuracy_history()
+            for neural_network in self._neural_networks
+            if neural_network.accuracy_history()
         }
 
         if not histories:
             return
 
         fig, ax = plt.subplots(figsize=(8, 5))
+
         for name, history in histories.items():
             ax.plot(history, label=name)
 
@@ -108,15 +118,16 @@ class Analysis:
 
     def plot_fitness_convergence(self) -> None:
         histories = {
-            nn.name: nn.training_history()
-            for nn in self._neural_networks
-            if nn.training_history()
+            neural_network.name: neural_network.training_history()
+            for neural_network in self._neural_networks
+            if neural_network.training_history()
         }
 
         if not histories:
             return
 
         fig, ax = plt.subplots(figsize=(8, 5))
+
         for name, history in histories.items():
             ax.plot(history, label=name)
 
