@@ -31,7 +31,7 @@ class Analysis:
         n = len(self._neural_networks)
         class_names = self._dataset.class_names
         cols = min(n, 2)
-        rows = (n + cols - (n % cols)) // cols
+        rows = n // cols + (1 if n % cols != 0 else 0)
         fig, axes = plt.subplots(rows, cols, figsize=(10, 4 * rows))
         axes = np.array(axes).flatten()
 
