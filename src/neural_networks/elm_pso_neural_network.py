@@ -8,7 +8,6 @@ from src.neural_networks.elm_neural_network import ElmNeuralNetwork
 class ElmPsoNeuralNetwork(NeuralNetwork):
     def __init__(self,
         train_dataset: Dataset,
-        test_dataset: Dataset,
         hidden_layer_size: int,
         population_size: int,
         max_iterations: int,
@@ -17,10 +16,10 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         c2: float,
         upper_bound: float,
         lower_bound: float,
+        test_size: float,
         random_state: Optional[int] = None,
     ) -> None:
-        self._train_dataset = train_dataset
-        self._test_dataset = test_dataset
+        self._internal_train_dataset, self._internal_test_dataset = train_dataset.split_train_test(test_size=test_size, random_state=random_state)
         self._hidden_layer_size = hidden_layer_size
         self._n_groups = train_dataset.data.shape[0]
         self._n_features = train_dataset.data.shape[1]
@@ -32,7 +31,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         self._lower_bound = lower_bound
         self._upper_bound = upper_bound
         self._random_state = random_state
-        self._elm_neural_network = ElmNeuralNetwork(train_dataset, hidden_layer_size)
+        self._elm_neural_network = ElmNeuralNetwork(self._internal_train_dataset, hidden_layer_size)
         self._pso: Optional[PSO] = None
 
     def train(self) -> Tuple[np.ndarray, float]:
@@ -65,7 +64,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         self._elm_neural_network.set_input_weights_and_bias(individual)
         self._elm_neural_network.train()
 
-        return -self._elm_neural_network.accuracy(self._test_dataset)
+        return -self._elm_neural_network.accuracy(self._internal_test_dataset)
 
     @property
     def name(self) -> str:

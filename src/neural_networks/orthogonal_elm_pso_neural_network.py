@@ -6,7 +6,6 @@ from src.datasets.dataset import Dataset
 class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
     def __init__(self,
         train_dataset: Dataset,
-        test_dataset: Dataset,
         hidden_layer_size: int,
         population_size: int,
         max_iterations: int,
@@ -16,11 +15,11 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
         lower_bound: float,
         upper_bound: float,
         ortogonality_penalty_weight: float,
+        test_size: float,
         random_state: Optional[int] = None,
     ) -> None:
         super().__init__(
             train_dataset=train_dataset,
-            test_dataset=test_dataset,
             hidden_layer_size=hidden_layer_size,
             population_size=population_size,
             max_iterations=max_iterations,
@@ -29,6 +28,7 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
             c2=c2,
             lower_bound=lower_bound,
             upper_bound=upper_bound,
+            test_size=test_size,
             random_state=random_state,
         )
 
@@ -44,7 +44,7 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
         self._elm_neural_network.set_input_weights_and_bias(individual)
         self._elm_neural_network.train()
 
-        accuracy = self._elm_neural_network.accuracy(self._test_dataset)
+        accuracy = self._elm_neural_network.accuracy(self._internal_test_dataset)
         self._accuracy_evals.append(accuracy)
 
         return -accuracy + self._orthogonality_penalty()
@@ -53,7 +53,7 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
         W = self._elm_neural_network.input_weights
         n = self._identity_matrix.shape[0]
 
-        if self._hidden_layer_size <= self._train_dataset.n_features:
+        if self._hidden_layer_size <= self._internal_train_dataset.n_features:
             P = W.T @ W
         else:
             P = W @ W.T

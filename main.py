@@ -38,7 +38,6 @@ for dataset in datasets:
         ),
         ElmPsoNeuralNetwork(
             train_dataset=train_dataset,
-            test_dataset=test_dataset,
             hidden_layer_size=200,
             population_size=10,
             max_iterations=200,
@@ -47,11 +46,11 @@ for dataset in datasets:
             c2=2.0,
             lower_bound=-1,
             upper_bound=1,
+            test_size=0.2,
             random_state=RANDOM_STATE,
         ),
         OrthogonalElmPsoNeuralNetwork(
             train_dataset=train_dataset,
-            test_dataset=test_dataset,
             hidden_layer_size=200,
             population_size=10,
             max_iterations=200,
@@ -61,6 +60,7 @@ for dataset in datasets:
             lower_bound=-1,
             upper_bound=1,
             ortogonality_penalty_weight=0.05,
+            test_size=0.2,
             random_state=RANDOM_STATE,
         ),
     ]
