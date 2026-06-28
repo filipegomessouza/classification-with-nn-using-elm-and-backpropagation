@@ -18,6 +18,7 @@ PSO_C1 = 2.0
 PSO_C2 = 2.0
 PSO_LOWER_BOUND = -1
 PSO_UPPER_BOUND = 1
+PSO_TEST_SIZE = 0.4
 
 datasets: List[Dataset] = [
     Dataset.from_bunch(load_wine(), "Wine").normalize(),
@@ -57,7 +58,7 @@ for dataset in datasets:
             c2=PSO_C2,
             lower_bound=PSO_LOWER_BOUND,
             upper_bound=PSO_UPPER_BOUND,
-            test_size=TEST_SIZE,
+            test_size=PSO_TEST_SIZE,
             random_state=RANDOM_STATE,
         ),
         OrthogonalElmPsoNeuralNetwork(
@@ -71,7 +72,7 @@ for dataset in datasets:
             lower_bound=PSO_LOWER_BOUND,
             upper_bound=PSO_UPPER_BOUND,
             ortogonality_penalty_weight=ORTHOGONALITY_PENALTY_WEIGHT,
-            test_size=TEST_SIZE,
+            test_size=PSO_TEST_SIZE,
             random_state=RANDOM_STATE,
         ),
     ]
