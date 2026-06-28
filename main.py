@@ -11,6 +11,13 @@ from src.neural_networks.orthogonal_elm_pso_neural_network import OrthogonalElmP
 
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
+PSO_POPULATION_SIZE = 50
+PSO_MAX_ITERATIONS = 100
+PSO_W = 0.729
+PSO_C1 = 2.0
+PSO_C2 = 2.0
+PSO_LOWER_BOUND = -1
+PSO_UPPER_BOUND = 1
 
 datasets: List[Dataset] = [
     Dataset.from_bunch(load_wine(), "Wine").normalize(),
@@ -24,43 +31,46 @@ print("-" * 50)
 for dataset in datasets:
     train_dataset, test_dataset = dataset.split_train_test(test_size=TEST_SIZE, random_state=RANDOM_STATE)
 
+    HIDDEN_LAYER_SIZE = 2 * train_dataset.n_features
+    ORTHOGONALITY_PENALTY_WEIGHT = 1 / (4 * train_dataset.n_features)
+
     neural_networks: List[NeuralNetwork] = [
         BackpropagationNeuralNetwork(
             train_dataset=train_dataset,
-            hidden_layer_size=600,
+            hidden_layer_size=HIDDEN_LAYER_SIZE,
             learning_rate=0.01,
-            max_iterations=600,
+            max_iterations=PSO_MAX_ITERATIONS * PSO_POPULATION_SIZE,
             random_state=RANDOM_STATE,
         ),
         ElmNeuralNetwork(
             train_dataset=train_dataset,
-            hidden_layer_size=200,
+            hidden_layer_size=HIDDEN_LAYER_SIZE,
             random_state=RANDOM_STATE,
         ),
         ElmPsoNeuralNetwork(
             train_dataset=train_dataset,
-            hidden_layer_size=200,
-            population_size=10,
-            max_iterations=200,
-            w=0.729,
-            c1=2.0,
-            c2=2.0,
-            lower_bound=-1,
-            upper_bound=1,
+            hidden_layer_size=HIDDEN_LAYER_SIZE,
+            population_size=PSO_POPULATION_SIZE,
+            max_iterations=PSO_MAX_ITERATIONS,
+            w=PSO_W,
+            c1=PSO_C1,
+            c2=PSO_C2,
+            lower_bound=PSO_LOWER_BOUND,
+            upper_bound=PSO_UPPER_BOUND,
             test_size=TEST_SIZE,
             random_state=RANDOM_STATE,
         ),
         OrthogonalElmPsoNeuralNetwork(
             train_dataset=train_dataset,
-            hidden_layer_size=200,
-            population_size=10,
-            max_iterations=200,
-            w=0.729,
-            c1=2.0,
-            c2=2.0,
-            lower_bound=-1,
-            upper_bound=1,
-            ortogonality_penalty_weight=0.05,
+            hidden_layer_size=HIDDEN_LAYER_SIZE,
+            population_size=PSO_POPULATION_SIZE,
+            max_iterations=PSO_MAX_ITERATIONS,
+            w=PSO_W,
+            c1=PSO_C1,
+            c2=PSO_C2,
+            lower_bound=PSO_LOWER_BOUND,
+            upper_bound=PSO_UPPER_BOUND,
+            ortogonality_penalty_weight=ORTHOGONALITY_PENALTY_WEIGHT,
             test_size=TEST_SIZE,
             random_state=RANDOM_STATE,
         ),
@@ -78,7 +88,7 @@ for analysis in analysis_list:
     analysis.plot_confusion_matrices()
     analysis.plot_fitness_convergence()
 
-    print(f"\n{analysis.dataset.name} - Accuracy")
+    print(f"\n{analysis.dataset.name} - Accuracy\n")
     print(analysis.accuracy_table())
     print()
     print(f"\n{analysis.dataset.name} - Precision, Recall, F1-score")

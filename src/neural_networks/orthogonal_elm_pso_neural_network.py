@@ -33,11 +33,7 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
         )
 
         self._ortogonality_penalty_weight = ortogonality_penalty_weight
-
-        if hidden_layer_size <= train_dataset.n_features:
-            self._identity_matrix = np.eye(hidden_layer_size)
-        else:
-            self._identity_matrix = np.eye(train_dataset.n_features)
+        self._identity_matrix = np.eye(hidden_layer_size)
 
     def fitness(self, individual: np.ndarray) -> float:
         self._elm_neural_network.set_input_weights_and_bias(individual)
@@ -47,17 +43,9 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
 
     def _orthogonality_penalty(self) -> float:
         W = self._elm_neural_network.input_weights
-        n = self._identity_matrix.shape[0]
+        P = W.T @ W
 
-        if self._hidden_layer_size <= self._internal_train_dataset.n_features:
-            P = W.T @ W
-        else:
-            P = W @ W.T
-
-        diff = P - self._identity_matrix
-        trace = np.trace(P)
-
-        return np.linalg.norm(diff, 'fro') * self._ortogonality_penalty_weight * n / trace
+        return np.linalg.norm(P - self._identity_matrix, 'fro') * self._ortogonality_penalty_weight
 
     @property
     def name(self) -> str:
