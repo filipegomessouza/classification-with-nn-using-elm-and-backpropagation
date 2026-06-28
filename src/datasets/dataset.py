@@ -40,6 +40,3 @@ class Dataset:
         test_dataset = Dataset(X_test, self.name, self.class_names, y_test)
 
         return train_dataset, test_dataset
-
-    def recommended_population_size(self) -> int:
-        return 10 * self.n_features * self.number_of_groups
