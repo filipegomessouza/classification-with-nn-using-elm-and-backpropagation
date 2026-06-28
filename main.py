@@ -1,4 +1,3 @@
-import pprint
 from typing import List
 from sklearn.datasets import load_wine, load_breast_cancer
 from src.datasets.dataset import Dataset
