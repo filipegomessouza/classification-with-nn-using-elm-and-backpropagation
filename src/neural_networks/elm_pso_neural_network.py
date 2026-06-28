@@ -19,6 +19,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         test_size: float,
         random_state: Optional[int] = None,
     ) -> None:
+        self._train_dataset = train_dataset
         self._internal_train_dataset, self._internal_test_dataset = train_dataset.split_train_test(test_size=test_size, random_state=random_state)
         self._hidden_layer_size = hidden_layer_size
         self._n_groups = train_dataset.data.shape[0]
@@ -52,6 +53,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
 
         self._pso.run()
         self._elm_neural_network.set_input_weights_and_bias(self._pso.gbest_x)
+        self._elm_neural_network.set_train_dataset(self._train_dataset)
         self._elm_neural_network.train()
 
     def predict(self, dataset: Dataset) -> np.ndarray:
