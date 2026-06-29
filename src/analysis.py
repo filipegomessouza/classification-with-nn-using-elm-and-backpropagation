@@ -67,32 +67,22 @@ class Analysis:
         plt.tight_layout()
         self._save(fig, "confusion_matrices")
 
-    def accuracy_table(self) -> pd.DataFrame:
-        return pd.DataFrame(
-            {
-                "Algorithm": neural_network.name,
-                "Accuracy": self._reports[neural_network.name]["accuracy"]
-            } for neural_network in self._neural_networks
-        )
-
     def metrics_table(self) -> pd.DataFrame:
         rows = []
 
         for neural_network in self._neural_networks:
             report = self._reports[neural_network.name]
             macro = report["macro avg"]
-            weighted = report["weighted avg"]
 
             rows.append({
                 "Algorithm": neural_network.name,
-                "Macro P": macro["precision"],
-                "Macro R": macro["recall"],
-                "Macro F1": macro["f1-score"],
-                "Weighted P": weighted["precision"],
-                "Weighted R": weighted["recall"],
-                "Weighted F1": weighted["f1-score"],
+                "Accuracy": report["accuracy"],
+                "Precision": macro["precision"],
+                "Recall": macro["recall"],
+                "F1 Score": macro["f1-score"],
             })
-        return pd.DataFrame(rows)
+
+        return pd.DataFrame(rows).set_index("Algorithm")
 
     def plot_fitness_convergence(self) -> None:
         histories = {
