@@ -46,7 +46,7 @@ class ElmNeuralNetwork(NeuralNetwork):
 
     @property
     def name(self) -> str:
-        return "ELM Neural Network"
+        return "ELM"
 
     def training_history(self) -> List[float]:
         return []

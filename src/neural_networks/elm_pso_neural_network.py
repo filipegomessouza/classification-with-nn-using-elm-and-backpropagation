@@ -70,7 +70,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
 
     @property
     def name(self) -> str:
-        return "ELM+PSO Neural Network"
+        return "ELM+PSO"
 
     def training_history(self) -> List[float]:
         return [-float(y[0]) for y in self._pso.gbest_y_hist] if self._pso is not None else []

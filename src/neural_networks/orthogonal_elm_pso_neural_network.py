@@ -49,4 +49,4 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
 
     @property
     def name(self) -> str:
-        return "Orthogonal ELM+PSO Neural Network"
+        return "Orthogonal ELM+PSO"

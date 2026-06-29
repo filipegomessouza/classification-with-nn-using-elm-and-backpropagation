@@ -35,7 +35,7 @@ class BackpropagationNeuralNetwork(NeuralNetwork):
 
     @property
     def name(self) -> str:
-        return "Backpropagation Neural Network"
+        return "Backpropagation"
 
     def training_history(self) -> List[float]:
         return self._model.loss_curve_ if self._model is not None else []
