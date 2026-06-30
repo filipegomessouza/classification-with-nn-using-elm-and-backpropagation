@@ -4,6 +4,7 @@ from sko.PSO import PSO
 import numpy as np
 from src.datasets.dataset import Dataset
 from src.neural_networks.elm_neural_network import ElmNeuralNetwork
+import time
 
 class ElmPsoNeuralNetwork(NeuralNetwork):
     def __init__(self,
@@ -20,6 +21,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         random_state: Optional[int] = None,
     ) -> None:
         self._train_dataset = train_dataset
+        self._test_size = test_size
         self._internal_train_dataset, self._internal_test_dataset = train_dataset.split_train_test(test_size=test_size, random_state=random_state)
         self._hidden_layer_size = hidden_layer_size
         self._n_groups = train_dataset.data.shape[0]
@@ -34,6 +36,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         self._random_state = random_state
         self._elm_neural_network = ElmNeuralNetwork(self._internal_train_dataset, hidden_layer_size)
         self._pso: Optional[PSO] = None
+        self._training_time: Optional[float] = None
 
     def train(self) -> Tuple[np.ndarray, float]:
         if self._random_state is not None:
@@ -51,10 +54,12 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
             c2=self.c2,
         )
 
+        started_at = time.time()
         self._pso.run()
         self._elm_neural_network.set_input_weights_and_bias(self._pso.gbest_x)
         self._elm_neural_network.set_train_dataset(self._train_dataset)
         self._elm_neural_network.train()
+        self._training_time = time.time() - started_at
 
     def predict(self, dataset: Dataset) -> np.ndarray:
         return self._elm_neural_network.predict(dataset)
@@ -74,3 +79,18 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
 
     def training_history(self) -> List[float]:
         return [-float(y[0]) for y in self._pso.gbest_y_hist] if self._pso is not None else []
+
+    def copy(self, random_state: Optional[int] = None) -> 'ElmPsoNeuralNetwork':
+        return ElmPsoNeuralNetwork(
+            train_dataset=self._train_dataset,
+            hidden_layer_size=self._hidden_layer_size,
+            population_size=self._population_size,
+            max_iterations=self._max_iterations,
+            w=self.w,
+            c1=self.c1,
+            c2=self.c2,
+            upper_bound=self._upper_bound,
+            lower_bound=self._lower_bound,
+            test_size=self._test_size,
+            random_state=random_state,
+        )

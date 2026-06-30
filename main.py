@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Dict
 from sklearn.datasets import load_wine, load_breast_cancer
 from src.datasets.dataset import Dataset
 from src.analysis import Analysis
@@ -7,9 +7,11 @@ from src.neural_networks.backpropagation_neural_network import BackpropagationNe
 from src.neural_networks.elm_neural_network import ElmNeuralNetwork
 from src.neural_networks.elm_pso_neural_network import ElmPsoNeuralNetwork
 from src.neural_networks.orthogonal_elm_pso_neural_network import OrthogonalElmPsoNeuralNetwork
+from src.runner import Runner
 
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
+RUN_TIMES = 30
 
 BACKPROPAGATION_LEARNING_RATE = 0.01
 
@@ -27,6 +29,8 @@ datasets: List[Dataset] = [
     Dataset.from_bunch(load_breast_cancer(), "Breast Cancer").normalize(),
 ]
 
+all_results: Dict[str, Dict[str, List[NeuralNetwork]]] = {}
+best_results: Dict[str, Dict[str, NeuralNetwork]] = {}
 analysis_list: List[Analysis] = []
 
 for dataset in datasets:
@@ -77,11 +81,24 @@ for dataset in datasets:
         ),
     ]
 
-    for neural_network in neural_networks:
-        print(f"Training using {neural_network.name} on {dataset.name} Dataset...")
-        neural_network.train()
+    all_results[dataset.name] = {}
+    best_results[dataset.name] = {}
+    best_neural_networks: List[NeuralNetwork] = []
 
-    analysis_list.append(Analysis(neural_networks, test_dataset, "output"))
+    for neural_network in neural_networks:
+        runner = Runner(
+            neural_network=neural_network,
+            test_dataset=test_dataset,
+            run_times=RUN_TIMES
+        )
+
+        trained_neural_networks, best_neural_network = runner.run()
+
+        all_results[dataset.name][neural_network.name] = trained_neural_networks
+        best_results[dataset.name][neural_network.name] = best_neural_network
+        best_neural_networks.append(best_neural_network)
+
+    analysis_list.append(Analysis(best_neural_networks, test_dataset, "output"))
 
 for analysis in analysis_list:
     print(f"\n{analysis.dataset.name}")
@@ -90,5 +107,9 @@ for analysis in analysis_list:
     analysis.plot_confusion_matrices()
     analysis.plot_fitness_convergence()
 
+    print(f"Average Metrics ({RUN_TIMES} runs):")
+    print(analysis.metrics_table_mean(all_results))
+
+    print(f"\nMetrics of the best solution ({RUN_TIMES} runs):")
     print(analysis.metrics_table())
     print("=" * 59)

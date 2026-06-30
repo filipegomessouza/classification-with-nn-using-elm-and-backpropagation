@@ -67,6 +67,25 @@ class Analysis:
         plt.tight_layout()
         self._save(fig, "confusion_matrices")
 
+    def metrics_table_mean(self, results: Dict[str, Dict[str, List[NeuralNetwork]]]) -> pd.DataFrame:
+        dataset_results = results[self._dataset.name]
+        rows = []
+
+        for algorithm_name, neural_networks in dataset_results.items():
+            reports = [neural_network.classification_report(self._dataset) for neural_network in neural_networks]
+
+            rows.append({
+                "Algorithm": algorithm_name,
+                "Accuracy Mean": np.mean([report["accuracy"] for report in reports]),
+                "Accuracy Std": np.std([report["accuracy"] for report in reports]),
+                "Precision Mean": np.mean([report["macro avg"]["precision"] for report in reports]),
+                "Recall Mean": np.mean([report["macro avg"]["recall"] for report in reports]),
+                "F1 Score Mean": np.mean([report["macro avg"]["f1-score"] for report in reports]),
+                "Training Time Mean (s)": np.mean([neural_network.train_time for neural_network in neural_networks]),
+            })
+
+        return pd.DataFrame(rows).set_index("Algorithm")
+
     def metrics_table(self) -> pd.DataFrame:
         rows = []
 
@@ -80,6 +99,7 @@ class Analysis:
                 "Precision": macro["precision"],
                 "Recall": macro["recall"],
                 "F1 Score": macro["f1-score"],
+                "Training Time (s)": neural_network.train_time,
             })
 
         return pd.DataFrame(rows).set_index("Algorithm")

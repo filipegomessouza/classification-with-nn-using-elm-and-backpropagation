@@ -1,4 +1,4 @@
-from typing import List, Dict
+from typing import List, Dict, Optional
 from abc import abstractmethod, ABC
 from sklearn.metrics import classification_report, confusion_matrix
 import numpy as np
@@ -24,6 +24,18 @@ class NeuralNetwork(ABC):
 
     @abstractmethod
     def training_history(self) -> List[float]:
+        pass
+
+    @property
+    def random_state(self) -> Optional[int]:
+        return getattr(self, '_random_state', None)
+
+    @property
+    def train_time(self) -> Optional[float]:
+        return getattr(self, '_training_time', None)
+
+    @abstractmethod
+    def copy(self, random_state: Optional[int] = None) -> 'NeuralNetwork':
         pass
 
     def classification_report(self, dataset: Dataset) -> Dict[str, Dict[str, float]|float]:

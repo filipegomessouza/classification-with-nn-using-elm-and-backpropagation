@@ -50,3 +50,19 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
     @property
     def name(self) -> str:
         return "Orthogonal ELM+PSO"
+
+    def copy(self, random_state: Optional[int] = None) -> 'OrthogonalElmPsoNeuralNetwork':
+        return OrthogonalElmPsoNeuralNetwork(
+            train_dataset=self._train_dataset,
+            hidden_layer_size=self._hidden_layer_size,
+            population_size=self._population_size,
+            max_iterations=self._max_iterations,
+            w=self.w,
+            c1=self.c1,
+            c2=self.c2,
+            lower_bound=self._lower_bound,
+            upper_bound=self._upper_bound,
+            ortogonality_penalty_weight=self._ortogonality_penalty_weight,
+            test_size=self._test_size,
+            random_state=random_state,
+        )
