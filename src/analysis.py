@@ -1,13 +1,10 @@
 import os
 from typing import List, Dict
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
 from src.datasets.dataset import Dataset
 from src.neural_networks.neural_network import NeuralNetwork
-
 
 class Analysis:
     def __init__(self, neural_networks: List[NeuralNetwork], dataset: Dataset, output_dir: str):
