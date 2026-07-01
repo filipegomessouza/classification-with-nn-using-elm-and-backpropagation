@@ -23,17 +23,24 @@ class Dataset:
     def size(self) -> int:
         return self.data.shape[0]
 
-    def normalize(self) -> 'Dataset':
-        normalized_data = StandardScaler().fit_transform(self.data)
+    @staticmethod
+    def normalize(train_dataset: 'Dataset', test_dataset: 'Dataset') -> Tuple['Dataset', 'Dataset']:
+        scaler = StandardScaler().fit(train_dataset.data)
+        normalized_train_data = scaler.transform(train_dataset.data)
+        normalized_test_data = scaler.transform(test_dataset.data)
 
-        return Dataset(normalized_data, self.name, self.class_names, self.target)
+        normalized_train_dataset = Dataset(normalized_train_data, train_dataset.name, train_dataset.class_names, train_dataset.target)
+        normalized_test_dataset = Dataset(normalized_test_data, test_dataset.name, test_dataset.class_names, test_dataset.target)
+
+        return normalized_train_dataset, normalized_test_dataset
 
     def split_train_test(self, test_size: float, random_state: Optional[int] = None) -> Tuple['Dataset', 'Dataset']:
         X_train, X_test, y_train, y_test = train_test_split(
             self.data,
             self.target,
             test_size=test_size,
-            random_state=random_state
+            random_state=random_state,
+            stratify=self.target,
         )
 
         train_dataset = Dataset(X_train, self.name, self.class_names, y_train)

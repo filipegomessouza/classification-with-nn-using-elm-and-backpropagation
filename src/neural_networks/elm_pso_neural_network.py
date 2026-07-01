@@ -1,4 +1,4 @@
-from typing import List, Tuple, Optional
+from typing import List, Optional
 from src.neural_networks.neural_network import NeuralNetwork
 from sko.PSO import PSO
 import numpy as np
@@ -9,6 +9,8 @@ import time
 class ElmPsoNeuralNetwork(NeuralNetwork):
     def __init__(self,
         train_dataset: Dataset,
+        internal_train_dataset: Dataset,
+        internal_validation_dataset: Dataset,
         hidden_layer_size: int,
         population_size: int,
         max_iterations: int,
@@ -17,14 +19,12 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         c2: float,
         upper_bound: float,
         lower_bound: float,
-        test_size: float,
         random_state: Optional[int] = None,
     ) -> None:
         self._train_dataset = train_dataset
-        self._test_size = test_size
-        self._internal_train_dataset, self._internal_test_dataset = train_dataset.split_train_test(test_size=test_size, random_state=random_state)
+        self._internal_train_dataset = internal_train_dataset
+        self._internal_validation_dataset = internal_validation_dataset
         self._hidden_layer_size = hidden_layer_size
-        self._n_groups = train_dataset.data.shape[0]
         self._n_features = train_dataset.data.shape[1]
         self._population_size = population_size
         self._max_iterations = max_iterations
@@ -38,7 +38,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         self._pso: Optional[PSO] = None
         self._training_time: Optional[float] = None
 
-    def train(self) -> Tuple[np.ndarray, float]:
+    def train(self) -> None:
         if self._random_state is not None:
             np.random.seed(self._random_state)
 
@@ -71,7 +71,7 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
         self._elm_neural_network.set_input_weights_and_bias(individual)
         self._elm_neural_network.train()
 
-        return -self._elm_neural_network.accuracy(self._internal_test_dataset)
+        return -self._elm_neural_network.accuracy(self._internal_validation_dataset)
 
     @property
     def name(self) -> str:
@@ -83,6 +83,8 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
     def copy(self, random_state: Optional[int] = None) -> 'ElmPsoNeuralNetwork':
         return ElmPsoNeuralNetwork(
             train_dataset=self._train_dataset,
+            internal_train_dataset=self._internal_train_dataset,
+            internal_validation_dataset=self._internal_validation_dataset,
             hidden_layer_size=self._hidden_layer_size,
             population_size=self._population_size,
             max_iterations=self._max_iterations,
@@ -91,6 +93,5 @@ class ElmPsoNeuralNetwork(NeuralNetwork):
             c2=self.c2,
             upper_bound=self._upper_bound,
             lower_bound=self._lower_bound,
-            test_size=self._test_size,
             random_state=random_state,
         )

@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Optional
 import numpy as np
 from src.neural_networks.elm_pso_neural_network import ElmPsoNeuralNetwork
 from src.datasets.dataset import Dataset
@@ -6,6 +6,8 @@ from src.datasets.dataset import Dataset
 class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
     def __init__(self,
         train_dataset: Dataset,
+        internal_train_dataset: Dataset,
+        internal_validation_dataset: Dataset,
         hidden_layer_size: int,
         population_size: int,
         max_iterations: int,
@@ -14,12 +16,13 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
         c2: float,
         lower_bound: float,
         upper_bound: float,
-        ortogonality_penalty_weight: float,
-        test_size: float,
+        orthogonality_penalty_weight: float,
         random_state: Optional[int] = None,
     ) -> None:
         super().__init__(
             train_dataset=train_dataset,
+            internal_train_dataset=internal_train_dataset,
+            internal_validation_dataset=internal_validation_dataset,
             hidden_layer_size=hidden_layer_size,
             population_size=population_size,
             max_iterations=max_iterations,
@@ -28,24 +31,23 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
             c2=c2,
             lower_bound=lower_bound,
             upper_bound=upper_bound,
-            test_size=test_size,
             random_state=random_state,
         )
 
-        self._ortogonality_penalty_weight = ortogonality_penalty_weight
+        self._orthogonality_penalty_weight = orthogonality_penalty_weight
         self._identity_matrix = np.eye(hidden_layer_size)
 
     def fitness(self, individual: np.ndarray) -> float:
         self._elm_neural_network.set_input_weights_and_bias(individual)
         self._elm_neural_network.train()
 
-        return -self._elm_neural_network.accuracy(self._internal_test_dataset) + self._orthogonality_penalty()
+        return -self._elm_neural_network.accuracy(self._internal_validation_dataset) + self._orthogonality_penalty()
 
     def _orthogonality_penalty(self) -> float:
         W = self._elm_neural_network.input_weights
         P = W.T @ W
 
-        return np.linalg.norm(P - self._identity_matrix, 'fro') * self._ortogonality_penalty_weight
+        return np.linalg.norm(P - self._identity_matrix, 'fro') * self._orthogonality_penalty_weight
 
     @property
     def name(self) -> str:
@@ -54,6 +56,8 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
     def copy(self, random_state: Optional[int] = None) -> 'OrthogonalElmPsoNeuralNetwork':
         return OrthogonalElmPsoNeuralNetwork(
             train_dataset=self._train_dataset,
+            internal_train_dataset=self._internal_train_dataset,
+            internal_validation_dataset=self._internal_validation_dataset,
             hidden_layer_size=self._hidden_layer_size,
             population_size=self._population_size,
             max_iterations=self._max_iterations,
@@ -62,7 +66,6 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
             c2=self.c2,
             lower_bound=self._lower_bound,
             upper_bound=self._upper_bound,
-            ortogonality_penalty_weight=self._ortogonality_penalty_weight,
-            test_size=self._test_size,
+            orthogonality_penalty_weight=self._orthogonality_penalty_weight,
             random_state=random_state,
         )

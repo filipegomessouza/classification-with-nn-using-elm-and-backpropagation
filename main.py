@@ -25,16 +25,17 @@ PSO_UPPER_BOUND = 1
 PSO_TEST_SIZE = 0.4
 
 datasets: List[Dataset] = [
-    Dataset.from_bunch(load_wine(), "Wine").normalize(),
-    Dataset.from_bunch(load_breast_cancer(), "Breast Cancer").normalize(),
+    Dataset.from_bunch(load_wine(), "Wine"),
+    Dataset.from_bunch(load_breast_cancer(), "Breast Cancer"),
 ]
 
 all_results: Dict[str, Dict[str, List[NeuralNetwork]]] = {}
-best_results: Dict[str, Dict[str, NeuralNetwork]] = {}
 analysis_list: List[Analysis] = []
 
 for dataset in datasets:
     train_dataset, test_dataset = dataset.split_train_test(test_size=TEST_SIZE, random_state=RANDOM_STATE)
+    train_dataset, test_dataset = Dataset.normalize(train_dataset, test_dataset)
+    internal_train_dataset, internal_validation_dataset = train_dataset.split_train_test(test_size=PSO_TEST_SIZE, random_state=RANDOM_STATE)
 
     HIDDEN_LAYER_SIZE = 2 * train_dataset.n_features
     ORTHOGONALITY_PENALTY_WEIGHT = 1 / (4 * train_dataset.n_features)
@@ -54,6 +55,8 @@ for dataset in datasets:
         ),
         ElmPsoNeuralNetwork(
             train_dataset=train_dataset,
+            internal_train_dataset=internal_train_dataset,
+            internal_validation_dataset=internal_validation_dataset,
             hidden_layer_size=HIDDEN_LAYER_SIZE,
             population_size=PSO_POPULATION_SIZE,
             max_iterations=PSO_MAX_ITERATIONS,
@@ -62,11 +65,12 @@ for dataset in datasets:
             c2=PSO_C2,
             lower_bound=PSO_LOWER_BOUND,
             upper_bound=PSO_UPPER_BOUND,
-            test_size=PSO_TEST_SIZE,
             random_state=RANDOM_STATE,
         ),
         OrthogonalElmPsoNeuralNetwork(
             train_dataset=train_dataset,
+            internal_train_dataset=internal_train_dataset,
+            internal_validation_dataset=internal_validation_dataset,
             hidden_layer_size=HIDDEN_LAYER_SIZE,
             population_size=PSO_POPULATION_SIZE,
             max_iterations=PSO_MAX_ITERATIONS,
@@ -75,14 +79,12 @@ for dataset in datasets:
             c2=PSO_C2,
             lower_bound=PSO_LOWER_BOUND,
             upper_bound=PSO_UPPER_BOUND,
-            ortogonality_penalty_weight=ORTHOGONALITY_PENALTY_WEIGHT,
-            test_size=PSO_TEST_SIZE,
+            orthogonality_penalty_weight=ORTHOGONALITY_PENALTY_WEIGHT,
             random_state=RANDOM_STATE,
         ),
     ]
 
     all_results[dataset.name] = {}
-    best_results[dataset.name] = {}
     best_neural_networks: List[NeuralNetwork] = []
 
     for neural_network in neural_networks:
@@ -95,7 +97,6 @@ for dataset in datasets:
         trained_neural_networks, best_neural_network = runner.run()
 
         all_results[dataset.name][neural_network.name] = trained_neural_networks
-        best_results[dataset.name][neural_network.name] = best_neural_network
         best_neural_networks.append(best_neural_network)
 
     analysis_list.append(Analysis(best_neural_networks, test_dataset, "output"))
