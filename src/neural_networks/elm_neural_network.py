@@ -19,16 +19,15 @@ class ElmNeuralNetwork(NeuralNetwork):
         return expit(x)
 
     def train(self) -> None:
-        if self._random_state is not None:
-            np.random.seed(self._random_state)
+        rng = np.random.default_rng(self._random_state)
 
         started_at = time.time()
 
         if self._input_weights is None:
-            self._input_weights = np.random.rand(self._train_dataset.n_features, self._hidden_layer_size)
+            self._input_weights = rng.uniform(-1, 1, (self._train_dataset.n_features, self._hidden_layer_size))
 
         if self._input_bias is None:
-            self._input_bias = np.random.rand(1, self._hidden_layer_size)
+            self._input_bias = rng.uniform(-1, 1, (1, self._hidden_layer_size))
 
         hidden_layer_output = self._hidden_output(self._train_dataset.data)
 
