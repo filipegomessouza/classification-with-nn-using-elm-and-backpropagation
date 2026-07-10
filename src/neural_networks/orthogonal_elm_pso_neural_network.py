@@ -1,5 +1,7 @@
 from typing import Optional
 import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
 from src.neural_networks.elm_pso_neural_network import ElmPsoNeuralNetwork
 from src.datasets.dataset import Dataset
 
@@ -44,10 +46,25 @@ class OrthogonalElmPsoNeuralNetwork(ElmPsoNeuralNetwork):
         return -self._elm_neural_network.accuracy(self._internal_validation_dataset) + self._orthogonality_penalty()
 
     def _orthogonality_penalty(self) -> float:
-        W = self._elm_neural_network.input_weights
-        P = W.T @ W
+        P = self._get_orthogonal_matrix()
 
         return np.linalg.norm(P - self._identity_matrix, 'fro') * self._orthogonality_penalty_weight
+
+    def plot_orthogonal_matrix_heatmap(self, output_file: str) -> None:
+        P = self._get_orthogonal_matrix()
+        deviation = np.abs(P - self._identity_matrix)
+
+        fig, ax = plt.subplots(figsize=(8, 6))
+        sns.heatmap(deviation, cmap="Blues", vmin=0, xticklabels=False, yticklabels=False, ax=ax, cbar_kws={"label": "|WT x W - I|"})
+        ax.set_title(f"{self._train_dataset.name} - WT x W Heatmap (lighter = closer to identity)")
+
+        fig.savefig(output_file, dpi=150, bbox_inches="tight")
+        plt.close(fig)
+
+    def _get_orthogonal_matrix(self) -> np.ndarray:
+        W = self._elm_neural_network.input_weights
+
+        return W.T @ W
 
     @property
     def name(self) -> str:

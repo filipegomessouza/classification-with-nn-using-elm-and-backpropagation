@@ -11,7 +11,7 @@ from src.runner import Runner
 
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
-RUN_TIMES = 30
+RUN_TIMES = 1
 
 BACKPROPAGATION_LEARNING_RATE = 0.01
 
@@ -31,6 +31,7 @@ datasets: List[Dataset] = [
 
 all_results: Dict[str, Dict[str, List[NeuralNetwork]]] = {}
 analysis_list: List[Analysis] = []
+best_results: Dict[str, Dict[str, NeuralNetwork]] = {}
 
 for dataset in datasets:
     train_dataset, test_dataset = dataset.split_train_test(test_size=TEST_SIZE, random_state=RANDOM_STATE)
@@ -85,6 +86,7 @@ for dataset in datasets:
     ]
 
     all_results[dataset.name] = {}
+    best_results[dataset.name] = {}
     best_neural_networks: List[NeuralNetwork] = []
 
     for neural_network in neural_networks:
@@ -97,6 +99,7 @@ for dataset in datasets:
         trained_neural_networks, best_neural_network = runner.run()
 
         all_results[dataset.name][neural_network.name] = trained_neural_networks
+        best_results[dataset.name][neural_network.name] = best_neural_network
         best_neural_networks.append(best_neural_network)
 
     analysis_list.append(Analysis(best_neural_networks, test_dataset, "output"))
@@ -114,3 +117,7 @@ for analysis in analysis_list:
     print(f"\nMetrics of the best solution ({RUN_TIMES} runs):")
     print(analysis.metrics_table())
     print("=" * 59)
+
+for dataset in datasets:
+    best_orthogonal_elm_pso_neural_network: OrthogonalElmPsoNeuralNetwork = best_results[dataset.name]["Orthogonal ELM+PSO"]
+    best_orthogonal_elm_pso_neural_network.plot_orthogonal_matrix_heatmap(f"output/{dataset.name}_orthogonal_matrix_heatmap.png")
