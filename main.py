@@ -11,7 +11,7 @@ from src.runner import Runner
 
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
-RUN_TIMES = 1
+RUN_TIMES = 30
 
 BACKPROPAGATION_LEARNING_RATE = 0.01
 
